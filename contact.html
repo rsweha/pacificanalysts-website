@@ -57,6 +57,16 @@
   input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);
        box-shadow:0 0 0 3px rgba(45,111,142,.18)}
   textarea{resize:vertical;min-height:120px}
+  .snap{margin:26px 0 18px;padding-top:22px;border-top:1px solid var(--line)}
+  .snap h3{color:var(--sea);font-size:17px}
+  .snap .sub{font-size:14px;color:var(--muted);margin:4px 0 16px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chips label{display:inline-flex;align-items:center;gap:7px;margin:0;padding:8px 13px;border:1px solid var(--line);
+    border-radius:999px;font-size:14px;font-weight:500;color:var(--ink-soft);cursor:pointer;background:#fff}
+  .chips input{width:auto;margin:0;accent-color:var(--accent)}
+  .chips label:has(input:checked){border-color:var(--accent);color:var(--sea);font-weight:600}
+  fieldset{border:0;margin:0 0 18px;padding:0}
+  legend{font-size:14px;font-weight:600;color:var(--sea);margin-bottom:9px;padding:0}
   .row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
   button{width:100%;background:var(--accent-deep);color:#fff;border:none;padding:15px;
        border-radius:5px;font-size:16px;font-weight:700;cursor:pointer}
@@ -182,9 +192,82 @@
           <option>Not sure yet — want to talk</option>
         </select>
       </div>
+      <div class="snap">
+        <h3>A few quick questions</h3>
+        <p class="sub">Optional, about a minute. It lets us come to the first call ready.</p>
+        <div class="row">
+          <div class="field">
+            <label for="size">Company size</label>
+            <select id="size" name="size">
+              <option value="">Choose one</option>
+              <option>1–19 people</option>
+              <option>20–49 people</option>
+              <option>50–199 people</option>
+              <option>200–500 people</option>
+              <option>500+ people</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="role">Your role</label>
+            <select id="role" name="role">
+              <option value="">Choose one</option>
+              <option>Owner or CEO</option>
+              <option>Executive (COO, CFO, CPO…)</option>
+              <option>Department head</option>
+              <option>Individual contributor</option>
+              <option>Other</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="stage">Where is your team with AI today?</label>
+          <select id="stage" name="stage">
+            <option value="">Pick the closest</option>
+            <option value="1 Not using it">Not using it yet</option>
+            <option value="2 Individuals">A few people use ChatGPT, Claude or Gemini on their own</option>
+            <option value="3 Team plan">We pay for a team plan, mostly for writing and questions</option>
+            <option value="4 Connected">It's connected to our tools and does analysis or reporting</option>
+            <option value="5 Does work">It does real work in a workflow (agents act, people review)</option>
+          </select>
+        </div>
+        <fieldset>
+          <legend>Which AI tools do you pay for?</legend>
+          <div class="chips">
+            <label><input type="checkbox" name="tools" value="ChatGPT"> ChatGPT</label>
+            <label><input type="checkbox" name="tools" value="Claude"> Claude</label>
+            <label><input type="checkbox" name="tools" value="Gemini"> Gemini</label>
+            <label><input type="checkbox" name="tools" value="Microsoft Copilot"> Microsoft Copilot</label>
+            <label><input type="checkbox" name="tools" value="None"> None</label>
+            <label><input type="checkbox" name="tools" value="Other"> Other</label>
+          </div>
+        </fieldset>
+        <div class="row">
+          <div class="field">
+            <label for="driver">What's driving this now?</label>
+            <select id="driver" name="driver">
+              <option value="">Choose one</option>
+              <option>Leadership wants an AI plan</option>
+              <option>We tried AI and it stalled</option>
+              <option>Competitors are ahead</option>
+              <option>Too much manual work</option>
+              <option>Just exploring</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="timing">When would you start?</label>
+            <select id="timing" name="timing">
+              <option value="">Choose one</option>
+              <option>This month</option>
+              <option>This quarter</option>
+              <option>Later this year</option>
+              <option>Just learning</option>
+            </select>
+          </div>
+        </div>
+      </div>
       <div class="field">
         <label for="message">Tell us about your challenge</label>
-        <textarea id="message" name="message" placeholder="What's the AI or data problem you're trying to solve?"></textarea>
+        <textarea id="message" name="message" placeholder="Describe one task you wish ran itself, or the problem you're trying to solve."></textarea>
       </div>
       <button type="submit" id="send">Send message</button>
       <div class="note" id="form-note">We'll email you a link to confirm your request.</div>
@@ -228,7 +311,9 @@ form.addEventListener('submit', async (e) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return fail('Please enter a valid email address.');
   send.disabled = true; send.textContent = 'Sending…';
   try {
-    const res = await fetch(ENDPOINT, { method: 'POST', body: new URLSearchParams(new FormData(form)) });
+    const data = new FormData(form);
+    const tools = data.getAll('tools'); data.delete('tools'); data.append('tools', tools.join(', '));
+    const res = await fetch(ENDPOINT, { method: 'POST', body: new URLSearchParams(data) });
     const out = await res.json();
     if (!out.ok) return fail(out.error === 'invalid'
       ? 'Please check your name and email and try again.'
