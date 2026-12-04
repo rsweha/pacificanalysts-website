@@ -18,7 +18,7 @@
     --bg:#ffffff; --bg-alt:#eef2f3; --accent:#2d6f8e; --accent-deep:#1f5470; --sea:#0b2a3c;
   }
   *{box-sizing:border-box;margin:0;padding:0}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;scroll-padding-top:88px}
   body{font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
        color:var(--ink);line-height:1.65;background:var(--bg);font-size:17px}
   a{color:var(--accent-deep);text-decoration:none}
@@ -226,5 +226,19 @@
   </div>
 </div></footer>
 
+<script>
+/* Links like services.html#rfp-responder: re-align once fonts finish loading, unless the visitor has already scrolled. */
+(function(){
+  if(!location.hash)return;
+  var moved=false;
+  ['wheel','touchstart','keydown','mousedown'].forEach(function(e){addEventListener(e,function(){moved=true},{once:true,passive:true})});
+  function align(){
+    var el=document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if(el&&!moved)el.scrollIntoView({behavior:'instant',block:'start'});
+  }
+  (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(align);
+  addEventListener('load',align);
+})();
+</script>
 </body>
 </html>
